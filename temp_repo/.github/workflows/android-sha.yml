@@ -1,0 +1,23 @@
+
+name: Generate Android SHA Fingerprints
+
+on:
+  workflow_dispatch:
+
+jobs:
+  signing-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate SHA fingerprints
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:signingReport

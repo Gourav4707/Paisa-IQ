@@ -1,0 +1,6 @@
+{
+  "name": "PaisaIQ",
+  "description": "Smart personal finance, budgeting, AI money coaching, roommate expense splitting, loan planning, and financial literacy built for Indian students and young professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
