@@ -83,46 +83,46 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E2E8E5] rounded-xl p-5">
-          <p className="text-xs text-[#64748B]">Active Subscriptions</p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#0E221E] tabular-nums">
+        <div className="bento-card p-5">
+          <p className="text-xs text-[#6B7280]">Active Subscriptions</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#0B0B0D] tabular-nums">
             {totals.activeCount}
           </p>
         </div>
-        <div className="bg-white border border-[#E2E8E5] rounded-xl p-5">
-          <p className="text-xs text-[#64748B]">Effective Monthly Burn</p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#064E46] tabular-nums">
+        <div className="bento-card p-5">
+          <p className="text-xs text-[#6B7280]">Effective Monthly Burn</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#0B0B0D] tabular-nums">
             {formatINR(totals.monthly)}
           </p>
         </div>
-        <div className="bg-white border border-[#E2E8E5] rounded-xl p-5">
-          <p className="text-xs text-[#64748B]">Projected Annual Cost</p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#0E221E] tabular-nums">
+        <div className="bento-card p-5">
+          <p className="text-xs text-[#6B7280]">Projected Annual Cost</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#0B0B0D] tabular-nums">
             {formatINR(totals.annual)}
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="px-4 py-3 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg">
+        <div className="px-4 py-3 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-2xl">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleAdd} className="bg-white border border-[#E2E8E5] rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <form onSubmit={handleAdd} className="bento-card p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
         <label className="block lg:col-span-2">
-          <span className="text-xs font-medium text-[#4D615C]">Service Name</span>
+          <span className="text-xs font-medium text-[#52525B]">Service Name</span>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Spotify Student"
-            className="mt-1 w-full px-3 py-2 text-sm border border-[#D4DDD9] rounded-lg"
+            className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-[#4D615C]">Amount (₹)</span>
+          <span className="text-xs font-medium text-[#52525B]">Amount (₹)</span>
           <input
             type="number"
             required
@@ -131,45 +131,45 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="59"
-            className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#D4DDD9] rounded-lg"
+            className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-[#4D615C]">Cycle</span>
+          <span className="text-xs font-medium text-[#52525B]">Cycle</span>
           <select
             value={billingCycle}
             onChange={(e) => setBillingCycle(e.target.value as 'Monthly' | 'Annual')}
-            className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#D4DDD9] rounded-lg"
+            className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#E5E7EB] rounded-2xl"
           >
             <option value="Monthly">Monthly</option>
             <option value="Annual">Annual</option>
           </select>
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-[#4D615C]">Next Renewal</span>
+          <span className="text-xs font-medium text-[#52525B]">Next Renewal</span>
           <input
             type="date"
             required
             value={nextBillingDate}
             onChange={(e) => setNextBillingDate(e.target.value)}
-            className="mt-1 w-full px-3 py-2 text-sm border border-[#D4DDD9] rounded-lg"
+            className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
           />
         </label>
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#064E46] rounded-lg hover:bg-[#053C36] disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60"
         >
           <Plus className="w-4 h-4" />
           Add
         </button>
       </form>
 
-      <div className="bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
+      <div className="bento-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#EEF2F0] text-left text-xs font-medium text-[#64748B] bg-[#FAFBFB]">
+              <tr className="border-b border-[#F1F3F5] text-left text-xs font-medium text-[#6B7280] bg-[#F8F9FA]">
                 <th className="py-3 px-4">Service</th>
                 <th className="py-3 px-4">Cycle</th>
                 <th className="py-3 px-4">Next Billing</th>
@@ -177,16 +177,16 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
                 <th className="py-3 px-4 text-right">Status &amp; Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF2F0]">
+            <tbody className="divide-y divide-[#F1F3F5]">
               {subscriptions.map((sub) => (
-                <tr key={sub.id} className="hover:bg-[#FAFBFB]">
+                <tr key={sub.id} className="hover:bg-[#F8F9FA]">
                   <td className="py-3 px-4">
-                    <p className="font-medium text-[#0E221E]">{sub.name}</p>
-                    <p className="text-xs text-[#64748B]">{sub.category}</p>
+                    <p className="font-medium text-[#0B0B0D]">{sub.name}</p>
+                    <p className="text-xs text-[#6B7280]">{sub.category}</p>
                   </td>
-                  <td className="py-3 px-4 text-[#4D615C]">{sub.billingCycle}</td>
-                  <td className="py-3 px-4 font-mono text-xs text-[#64748B]">{sub.nextBillingDate}</td>
-                  <td className="py-3 px-4 text-right font-mono font-medium tabular-nums text-[#0E221E]">
+                  <td className="py-3 px-4 text-[#52525B]">{sub.billingCycle}</td>
+                  <td className="py-3 px-4 font-mono text-xs text-[#6B7280]">{sub.nextBillingDate}</td>
+                  <td className="py-3 px-4 text-right font-mono font-medium tabular-nums text-[#0B0B0D]">
                     {formatINR(sub.amount)}
                   </td>
                   <td className="py-3 px-4 text-right">
@@ -197,7 +197,7 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
                         className={`px-2.5 py-1 text-xs font-medium rounded-md ${
                           sub.active
                             ? 'text-[#14532D] bg-[#F0FDF4] hover:bg-[#DCFCE7]'
-                            : 'text-[#64748B] bg-[#F1F5F3] hover:bg-[#E2E8E5]'
+                            : 'text-[#6B7280] bg-[#F1F5F3] hover:bg-[#E2E8E5]'
                         }`}
                       >
                         {sub.active ? 'Active' : 'Paused'}
@@ -206,7 +206,7 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
                         type="button"
                         onClick={() => handleDelete(sub.id)}
                         aria-label={`Delete ${sub.name}`}
-                        className="p-1 text-[#64748B] hover:text-[#DC2626]"
+                        className="p-1 text-[#6B7280] hover:text-[#FF5428]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -216,7 +216,7 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
               ))}
               {subscriptions.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-sm text-[#64748B]">
+                  <td colSpan={5} className="py-10 text-center text-sm text-[#6B7280]">
                     No recurring subscriptions tracked yet.
                   </td>
                 </tr>

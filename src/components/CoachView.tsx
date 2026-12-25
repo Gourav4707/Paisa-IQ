@@ -78,21 +78,21 @@ export function CoachView({ defaultLanguage }: CoachViewProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-148px)] min-h-[540px] bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
+    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-148px)] min-h-[540px] bento-card overflow-hidden">
       {/* Coach header */}
-      <div className="px-6 py-4 border-b border-[#EEF2F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-6 py-4 border-b border-[#F1F3F5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold text-[#0E221E]">PaisaIQ Money Coach</h2>
-          <p className="text-xs text-[#64748B]">Grounded in your real PostgreSQL spending, budgets, and goals</p>
+          <h2 className="font-display text-lg font-semibold text-[#0B0B0D]">PaisaIQ Money Coach</h2>
+          <p className="text-xs text-[#6B7280]">Grounded in your real PostgreSQL spending, budgets, and goals</p>
         </div>
-        <div className="inline-flex p-0.5 bg-[#EDF2EF] rounded-md w-fit">
+        <div className="inline-flex p-0.5 bg-[#F1F3F5] rounded-md w-fit">
           {(['Hinglish', 'Hindi', 'English'] as const).map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => setLanguage(lang)}
               className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                language === lang ? 'bg-white text-[#0E221E] shadow-xs' : 'text-[#4D615C]'
+                language === lang ? 'bg-white text-[#0B0B0D] shadow-xs' : 'text-[#52525B]'
               }`}
             >
               {lang}
@@ -108,8 +108,8 @@ export function CoachView({ defaultLanguage }: CoachViewProps) {
             <div
               className={`max-w-[82%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                 m.role === 'user'
-                  ? 'bg-[#064E46] text-white'
-                  : 'bg-[#F4F7F6] text-[#112420] border border-[#E5ECE9]'
+                  ? 'bg-[#0B0B0D] text-white'
+                  : 'bg-[#F4F7F6] text-[#0B0B0D] border border-[#E5ECE9]'
               }`}
             >
               {m.text}
@@ -118,13 +118,13 @@ export function CoachView({ defaultLanguage }: CoachViewProps) {
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-[#F4F7F6] border border-[#E5ECE9] rounded-xl px-4 py-3 text-xs text-[#64748B]">
+            <div className="bg-[#F4F7F6] border border-[#E5ECE9] rounded-xl px-4 py-3 text-xs text-[#6B7280]">
               Analyzing your financial snapshot...
             </div>
           </div>
         )}
         {error && (
-          <div className="px-4 py-3 text-xs text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg">
+          <div className="px-4 py-3 text-xs text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-2xl">
             {error}
           </div>
         )}
@@ -138,7 +138,7 @@ export function CoachView({ defaultLanguage }: CoachViewProps) {
             type="button"
             disabled={loading}
             onClick={() => askCoach(prompt)}
-            className="px-3 py-1.5 text-xs text-[#064E46] bg-[#EDF5F3] rounded-lg hover:bg-[#DFECE8] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="px-3 py-1.5 text-xs text-[#0B0B0D] bg-[#F4F1FF] rounded-2xl hover:bg-[#E6E0FF] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             {prompt}
           </button>
@@ -151,7 +151,7 @@ export function CoachView({ defaultLanguage }: CoachViewProps) {
           e.preventDefault();
           askCoach(input);
         }}
-        className="px-6 py-4 border-t border-[#EEF2F0] flex items-center gap-3"
+        className="px-6 py-4 border-t border-[#F1F3F5] flex items-center gap-3"
       >
         <input
           type="text"
@@ -162,12 +162,12 @@ export function CoachView({ defaultLanguage }: CoachViewProps) {
               ? 'अपने बजट या बचत के बारे में पूछें...'
               : 'Ask about your spending, goals, loans, or savings...'
           }
-          className="flex-1 px-4 py-2.5 text-sm border border-[#D4DDD9] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#064E46]/25 focus:border-[#064E46]"
+          className="flex-1 px-4 py-2.5 text-sm border border-[#E5E7EB] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#845CF6]/25 focus:border-[#845CF6]"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#064E46] rounded-lg hover:bg-[#053C36] disabled:opacity-50 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-50 whitespace-nowrap"
         >
           <Send className="w-4 h-4" />
           Send

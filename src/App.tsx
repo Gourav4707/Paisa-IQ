@@ -1,23 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import {
-  BookOpen,
-  Calculator,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquare,
-  Plus,
-  Repeat,
-  Settings,
-  Target,
-  Users,
-  Wallet,
-  X,
-} from 'lucide-react';
-import { auth, authFetch, logOut } from './lib/firebase.ts';
+import { Bell, Plus, Settings } from 'lucide-react';
+import { auth, authFetch } from './lib/firebase.ts';
 import type { DashboardSnapshot } from './types/finance.ts';
 import { LandingPage } from './components/LandingPage.tsx';
+import { LoginPage } from './components/LoginPage.tsx';
 import { OverviewView } from './components/OverviewView.tsx';
 import { TransactionsView } from './components/TransactionsView.tsx';
 import { GoalsNetWorthView } from './components/GoalsNetWorthView.tsx';
@@ -37,18 +24,16 @@ type NavKey =
   | 'coach'
   | 'academy'
   | 'lab'
-  | 'settings';
+  | 'profile';
 
-const NAV_ITEMS: { key: NavKey; label: string; icon: typeof LayoutDashboard }[] = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'transactions', label: 'Transactions & Budgets', icon: Wallet },
-  { key: 'goals', label: 'Goals & Net Worth', icon: Target },
-  { key: 'splits', label: 'Split Expenses', icon: Users },
-  { key: 'subscriptions', label: 'Subscriptions', icon: Repeat },
-  { key: 'coach', label: 'AI Money Coach', icon: MessageSquare },
-  { key: 'academy', label: 'Financial Academy', icon: BookOpen },
-  { key: 'lab', label: 'Wealth Lab', icon: Calculator },
-  { key: 'settings', label: 'Settings', icon: Settings },
+const PRIMARY_PILLS: { key: NavKey; label: string }[] = [
+  { key: 'overview', label: 'Dashboard' },
+  { key: 'transactions', label: 'Ledger' },
+  { key: 'goals', label: 'Goals' },
+  { key: 'splits', label: 'Splits' },
+  { key: 'coach', label: 'AI Coach' },
+  { key: 'academy', label: 'Academy' },
+  { key: 'lab', label: 'Wealth Lab' },
 ];
 
 export default function App() {
@@ -56,13 +41,16 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  // Unauthenticated routing: landing -> login
+  const [unauthRoute, setUnauthRoute] = useState<'landing' | 'login'>('landing');
+  const [prefillEmail, setPrefillEmail] = useState('');
+
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
 
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addTxTrigger, setAddTxTrigger] = useState(0);
 
   useEffect(() => {
@@ -122,213 +110,232 @@ export default function App() {
   const handleQuickAddTransaction = () => {
     setAddTxTrigger((n) => n + 1);
     setActiveTab('transactions');
-    setMobileMenuOpen(false);
   };
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F6F8F7] flex items-center justify-center">
-        <p className="text-sm font-medium text-[#4D615C]">Loading PaisaIQ...</p>
+      <div className="min-h-screen bg-[#ECEEF0] flex items-center justify-center">
+        <p className="text-sm font-medium text-[#52525B]">Loading PaisaIQ...</p>
       </div>
     );
   }
 
   if (!firebaseUser) {
-    return <LandingPage authError={authError} />;
+    if (unauthRoute === 'login') {
+      return (
+        <LoginPage
+          initialEmail={prefillEmail}
+          authError={authError}
+          onBack={() => setUnauthRoute('landing')}
+        />
+      );
+    }
+    return (
+      <LandingPage
+        onGoToLogin={(email) => {
+          if (email) setPrefillEmail(email);
+          setUnauthRoute('login');
+        }}
+      />
+    );
   }
 
-  const activeNavMeta = NAV_ITEMS.find((n) => n.key === activeTab) ?? NAV_ITEMS[0];
+  const initials = (snapshot?.user.displayName || firebaseUser.displayName || firebaseUser.email || 'PQ')
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
-    <div className="min-h-screen bg-[#F6F8F7] text-[#112420] flex">
-      {/* Mobile Sidebar Backdrop */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/35 z-40 lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
+    <div className="min-h-screen bg-[#ECEEF0] text-[#0B0B0D] flex flex-col">
+      {/* Image 2 Inspired Centered Floating Pill Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-[#ECEEF0]/90 backdrop-blur-md">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-4 pb-3 flex items-center justify-between gap-4">
+          {/* Left brand badge pill */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-[0_2px_10px_rgba(15,23,42,0.04)] whitespace-nowrap shrink-0"
+          >
+            <span className="font-display text-base font-extrabold tracking-tight text-[#0B0B0D]">
+              PAISAIQ
+            </span>
+          </button>
 
-      {/* Left Sidebar Navigation */}
-      <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-[256px] bg-white border-r border-[#E2E8E5] flex flex-col transition-transform lg:translate-x-0 ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="h-16 px-6 flex items-center justify-between border-b border-[#EEF2F0]">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('overview');
-              setMobileMenuOpen(false);
-            }}
-            className="font-display text-xl font-bold tracking-tight text-[#064E46] whitespace-nowrap"
+          {/* Center pill nav strip (active tab is solid black pill!) */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-1 bg-white p-1.5 rounded-full shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
           >
-            PaisaIQ
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close navigation menu"
-            className="lg:hidden p-1 text-[#4D615C]"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            {PRIMARY_PILLS.map((item) => {
+              const active = activeTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setActiveTab(item.key)}
+                  className={`px-4 py-2 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[#0B0B0D] text-white'
+                      : 'text-[#52525B] hover:text-[#0B0B0D] hover:bg-[#F4F5F7]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right circular action icons matching Image 2 (Settings, Alerts/Subs, Monogram Profile) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleQuickAddTransaction}
+              title="Add transaction"
+              className="hidden sm:inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B0B0D] rounded-full hover:bg-[#232329] transition-colors whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('subscriptions')}
+              aria-label="Subscriptions & renewals"
+              title="Subscriptions"
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors shadow-[0_2px_10px_rgba(15,23,42,0.04)] ${
+                activeTab === 'subscriptions'
+                  ? 'bg-[#0B0B0D] text-white'
+                  : 'bg-white text-[#0B0B0D] hover:bg-[#F4F5F7]'
+              }`}
+            >
+              <Bell className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              aria-label="Profile settings"
+              title="Profile settings"
+              className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors shadow-[0_2px_10px_rgba(15,23,42,0.04)] ${
+                activeTab === 'profile'
+                  ? 'bg-[#845CF6] text-white'
+                  : 'bg-white text-[#0B0B0D] hover:bg-[#F4F5F7]'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              aria-label="Open profile"
+              className="w-10 h-10 rounded-full bg-[#0B0B0D] text-white font-display text-xs font-bold flex items-center justify-center hover:bg-[#232329] transition-colors"
+            >
+              {initials}
+            </button>
+          </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
+        {/* Mobile scrollable pill strip */}
+        <div className="lg:hidden px-4 pb-3 flex items-center gap-1.5 overflow-x-auto">
+          {PRIMARY_PILLS.map((item) => {
             const active = activeTab === item.key;
             return (
               <button
                 key={item.key}
                 type="button"
-                onClick={() => {
-                  setActiveTab(item.key);
-                  setMobileMenuOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-[#EDF5F3] text-[#064E46]'
-                    : 'text-[#4D615C] hover:bg-[#F6F8F7] hover:text-[#0E221E]'
+                onClick={() => setActiveTab(item.key)}
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                  active ? 'bg-[#0B0B0D] text-white' : 'bg-white text-[#52525B]'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                {item.label}
               </button>
             );
           })}
-        </nav>
-
-        <div className="p-4 border-t border-[#EEF2F0]">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#0E221E] truncate">
-                {snapshot?.user.displayName || firebaseUser.displayName || 'Account'}
-              </p>
-              <p className="text-[11px] text-[#64748B] truncate">{firebaseUser.email}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => logOut()}
-              aria-label="Sign out"
-              className="p-1.5 text-[#64748B] hover:text-[#DC2626] shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
         </div>
-      </aside>
+      </header>
 
-      {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Contextual Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-sm border-b border-[#E2E8E5] px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="lg:hidden p-2 -ml-2 text-[#4D615C] hover:text-[#0E221E]"
-            >
-              <Menu className="w-5 h-5" />
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 pb-10 pt-2">
+        {dataError && (
+          <div className="mb-5 px-5 py-3 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-2xl flex items-center justify-between gap-3">
+            <span>{dataError}</span>
+            <button type="button" onClick={fetchDashboard} className="text-xs font-semibold underline shrink-0">
+              Retry
             </button>
-            <h1 className="font-display text-lg font-semibold text-[#0E221E] truncate">
-              {activeNavMeta.label}
-            </h1>
           </div>
+        )}
 
-          <button
-            type="button"
-            onClick={handleQuickAddTransaction}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E46] rounded-lg hover:bg-[#053C36] transition-colors whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add transaction
-          </button>
-        </header>
-
-        <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {dataError && (
-            <div className="mb-5 px-4 py-3 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg flex items-center justify-between gap-3">
-              <span>{dataError}</span>
-              <button
-                type="button"
-                onClick={fetchDashboard}
-                className="text-xs font-semibold underline shrink-0"
-              >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {loadingData && !snapshot ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-28 bg-white border border-[#E2E8E5] rounded-xl animate-pulse" />
-              ))}
-            </div>
-          ) : snapshot ? (
-            <>
-              {activeTab === 'overview' && (
-                <OverviewView
-                  data={snapshot}
-                  onNavigate={(k) => setActiveTab(k as NavKey)}
-                  onOpenAddTransaction={handleQuickAddTransaction}
-                  onSeedSampleData={handleSeedDemo}
-                  seeding={seeding}
-                />
-              )}
-              {activeTab === 'transactions' && (
-                <TransactionsView
-                  key={`tx-${addTxTrigger}`}
-                  transactions={snapshot.transactions}
-                  budgets={snapshot.budgets}
-                  onRefresh={fetchDashboard}
-                  openAddTrigger={addTxTrigger}
-                />
-              )}
-              {activeTab === 'goals' && (
-                <GoalsNetWorthView
-                  goals={snapshot.goals}
-                  netWorthItems={snapshot.netWorthItems}
-                  onRefresh={fetchDashboard}
-                />
-              )}
-              {activeTab === 'splits' && (
-                <SplitsView splits={snapshot.splits} onRefresh={fetchDashboard} />
-              )}
-              {activeTab === 'subscriptions' && (
-                <SubscriptionsView
-                  subscriptions={snapshot.subscriptions}
-                  onRefresh={fetchDashboard}
-                />
-              )}
-              {activeTab === 'coach' && (
-                <CoachView defaultLanguage={snapshot.user.preferredLanguage} />
-              )}
-              {activeTab === 'academy' && (
-                <AcademyView
-                  progress={snapshot.academyProgress}
-                  onRefresh={fetchDashboard}
-                />
-              )}
-              {activeTab === 'lab' && (
-                <WealthLabView
-                  virtualCash={snapshot.user.virtualCash}
-                  positions={snapshot.paperPositions}
-                  trades={snapshot.paperTrades}
-                  onRefresh={fetchDashboard}
-                />
-              )}
-              {activeTab === 'settings' && (
-                <SettingsView user={snapshot.user} onRefresh={fetchDashboard} />
-              )}
-            </>
-          ) : null}
-        </main>
-      </div>
+        {loadingData && !snapshot ? (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-[290px] bento-card animate-pulse" />
+            ))}
+          </div>
+        ) : snapshot ? (
+          <>
+            {activeTab === 'overview' && (
+              <OverviewView
+                data={snapshot}
+                onNavigate={(k) => setActiveTab(k === 'settings' ? 'profile' : (k as NavKey))}
+                onOpenAddTransaction={handleQuickAddTransaction}
+                onSeedSampleData={handleSeedDemo}
+                seeding={seeding}
+              />
+            )}
+            {activeTab === 'transactions' && (
+              <TransactionsView
+                key={`tx-${addTxTrigger}`}
+                transactions={snapshot.transactions}
+                budgets={snapshot.budgets}
+                onRefresh={fetchDashboard}
+                openAddTrigger={addTxTrigger}
+              />
+            )}
+            {activeTab === 'goals' && (
+              <GoalsNetWorthView
+                goals={snapshot.goals}
+                netWorthItems={snapshot.netWorthItems}
+                onRefresh={fetchDashboard}
+              />
+            )}
+            {activeTab === 'splits' && (
+              <SplitsView splits={snapshot.splits} onRefresh={fetchDashboard} />
+            )}
+            {activeTab === 'subscriptions' && (
+              <SubscriptionsView
+                subscriptions={snapshot.subscriptions}
+                onRefresh={fetchDashboard}
+              />
+            )}
+            {activeTab === 'coach' && (
+              <CoachView defaultLanguage={snapshot.user.preferredLanguage} />
+            )}
+            {activeTab === 'academy' && (
+              <AcademyView
+                progress={snapshot.academyProgress}
+                onRefresh={fetchDashboard}
+              />
+            )}
+            {activeTab === 'lab' && (
+              <WealthLabView
+                virtualCash={snapshot.user.virtualCash}
+                positions={snapshot.paperPositions}
+                trades={snapshot.paperTrades}
+                onRefresh={fetchDashboard}
+              />
+            )}
+            {activeTab === 'profile' && (
+              <SettingsView
+                user={snapshot.user}
+                data={snapshot}
+                onRefresh={fetchDashboard}
+                onBack={() => setActiveTab('overview')}
+              />
+            )}
+          </>
+        ) : null}
+      </main>
     </div>
   );
 }

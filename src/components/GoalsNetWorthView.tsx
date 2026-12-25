@@ -35,9 +35,9 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
 
   const chartData = useMemo(
     () => [
-      { label: 'Assets', value: totals.assets, color: '#16A34A' },
-      { label: 'Liabilities', value: totals.liabilities, color: '#DC2626' },
-      { label: 'Net Worth', value: Math.max(0, totals.netWorth), color: '#064E46' },
+      { label: 'Assets', value: totals.assets, color: '#00D084' },
+      { label: 'Liabilities', value: totals.liabilities, color: '#FF5428' },
+      { label: 'Net Worth', value: Math.max(0, totals.netWorth), color: '#845CF6' },
     ],
     [totals],
   );
@@ -141,7 +141,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
   return (
     <div className="space-y-8">
       {error && (
-        <div className="px-4 py-3 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg">
+        <div className="px-4 py-3 text-sm text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-2xl">
           {error}
         </div>
       )}
@@ -149,8 +149,8 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
       {/* Savings Goals */}
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-[#0E221E]">Savings Goals</h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <h2 className="font-display text-xl font-bold text-[#0B0B0D]">Savings Goals</h2>
+          <p className="text-xs text-[#6B7280] mt-0.5">
             Track emergency funds, gadgets, trips, and semester targets with quick top-ups.
           </p>
         </div>
@@ -160,12 +160,12 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
             const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100)) : 0;
             const remaining = Math.max(0, g.targetAmount - g.currentAmount);
             return (
-              <div key={g.id} className="bg-white border border-[#E2E8E5] rounded-xl p-5 flex flex-col justify-between">
+              <div key={g.id} className="bento-card p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="font-display text-base font-semibold text-[#0E221E] truncate">{g.title}</h3>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <h3 className="font-display text-base font-semibold text-[#0B0B0D] truncate">{g.title}</h3>
+                      <p className="text-xs text-[#6B7280] mt-0.5">
                         {g.category}{g.targetDate ? ` · Target ${g.targetDate}` : ''}
                       </p>
                     </div>
@@ -173,43 +173,43 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                       type="button"
                       onClick={() => handleDeleteGoal(g.id)}
                       aria-label={`Delete ${g.title}`}
-                      className="p-1 text-[#64748B] hover:text-[#DC2626]"
+                      className="p-1 text-[#6B7280] hover:text-[#FF5428]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <p className="mt-4 font-mono text-xl font-semibold text-[#064E46] tabular-nums">
+                  <p className="mt-4 font-mono text-xl font-semibold text-[#0B0B0D] tabular-nums">
                     {formatINR(g.currentAmount)}
-                    <span className="text-xs font-normal text-[#64748B]"> / {formatINR(g.targetAmount)}</span>
+                    <span className="text-xs font-normal text-[#6B7280]"> / {formatINR(g.targetAmount)}</span>
                   </p>
-                  <div className="mt-2 h-2 w-full bg-[#EDF2EF] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#064E46] rounded-full" style={{ width: `${pct}%` }} />
+                  <div className="mt-2 h-2 w-full bg-[#F1F3F5] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#0B0B0D] rounded-full" style={{ width: `${pct}%` }} />
                   </div>
-                  <p className="mt-1.5 text-xs text-[#64748B]">
+                  <p className="mt-1.5 text-xs text-[#6B7280]">
                     {pct}% complete · {remaining > 0 ? `${formatINR(remaining)} left` : 'Goal reached'}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#EEF2F0] flex items-center gap-2">
+                <div className="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleContribute(g, 500)}
-                    className="flex-1 py-1.5 text-xs font-medium text-[#064E46] bg-[#EDF5F3] rounded-md hover:bg-[#DFECE8]"
+                    className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-md hover:bg-[#E6E0FF]"
                   >
                     +₹500
                   </button>
                   <button
                     type="button"
                     onClick={() => handleContribute(g, 1000)}
-                    className="flex-1 py-1.5 text-xs font-medium text-[#064E46] bg-[#EDF5F3] rounded-md hover:bg-[#DFECE8]"
+                    className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-md hover:bg-[#E6E0FF]"
                   >
                     +₹1,000
                   </button>
                   <button
                     type="button"
                     onClick={() => handleContribute(g, 2500)}
-                    className="flex-1 py-1.5 text-xs font-medium text-[#064E46] bg-[#EDF5F3] rounded-md hover:bg-[#DFECE8]"
+                    className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-md hover:bg-[#E6E0FF]"
                   >
                     +₹2,500
                   </button>
@@ -219,20 +219,20 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
           })}
         </div>
 
-        <form onSubmit={handleAddGoal} className="bg-white border border-[#E2E8E5] rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <form onSubmit={handleAddGoal} className="bento-card p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <label className="block lg:col-span-2">
-            <span className="text-xs font-medium text-[#4D615C]">Goal Title</span>
+            <span className="text-xs font-medium text-[#52525B]">Goal Title</span>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Emergency Buffer"
-              className="mt-1 w-full px-3 py-2 text-sm border border-[#D4DDD9] rounded-lg"
+              className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-[#4D615C]">Target (₹)</span>
+            <span className="text-xs font-medium text-[#52525B]">Target (₹)</span>
             <input
               type="number"
               required
@@ -240,26 +240,26 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
               value={targetAmount}
               onChange={(e) => setTargetAmount(e.target.value)}
               placeholder="15000"
-              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#D4DDD9] rounded-lg"
+              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-[#4D615C]">Saved Now (₹)</span>
+            <span className="text-xs font-medium text-[#52525B]">Saved Now (₹)</span>
             <input
               type="number"
               min="0"
               value={currentAmount}
               onChange={(e) => setCurrentAmount(e.target.value)}
               placeholder="0"
-              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#D4DDD9] rounded-lg"
+              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-[#4D615C]">Category</span>
+            <span className="text-xs font-medium text-[#52525B]">Category</span>
             <select
               value={goalCategory}
               onChange={(e) => setGoalCategory(e.target.value)}
-              className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#D4DDD9] rounded-lg"
+              className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#E5E7EB] rounded-2xl"
             >
               <option>Emergency</option>
               <option>Tech</option>
@@ -271,7 +271,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
           <button
             type="submit"
             disabled={savingGoal}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#064E46] rounded-lg hover:bg-[#053C36] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             Add goal
@@ -282,26 +282,26 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
       {/* Net Worth */}
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-[#0E221E]">Net Worth Balance Sheet</h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <h2 className="font-display text-xl font-bold text-[#0B0B0D]">Net Worth Balance Sheet</h2>
+          <p className="text-xs text-[#6B7280] mt-0.5">
             Track savings, SIPs, deposits, and student loans in one unified view.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
+          <div className="lg:col-span-5 bento-card p-6 space-y-4">
             <div className="grid grid-cols-3 gap-3 text-left">
               <div>
-                <p className="text-xs text-[#64748B]">Assets</p>
-                <p className="font-mono text-base font-semibold text-[#16A34A] tabular-nums">{formatINR(totals.assets)}</p>
+                <p className="text-xs text-[#6B7280]">Assets</p>
+                <p className="font-mono text-base font-semibold text-[#00A86B] tabular-nums">{formatINR(totals.assets)}</p>
               </div>
               <div>
-                <p className="text-xs text-[#64748B]">Liabilities</p>
-                <p className="font-mono text-base font-semibold text-[#DC2626] tabular-nums">{formatINR(totals.liabilities)}</p>
+                <p className="text-xs text-[#6B7280]">Liabilities</p>
+                <p className="font-mono text-base font-semibold text-[#FF5428] tabular-nums">{formatINR(totals.liabilities)}</p>
               </div>
               <div>
-                <p className="text-xs text-[#64748B]">Net Worth</p>
-                <p className="font-mono text-base font-semibold text-[#064E46] tabular-nums">{formatINR(totals.netWorth)}</p>
+                <p className="text-xs text-[#6B7280]">Net Worth</p>
+                <p className="font-mono text-base font-semibold text-[#0B0B0D] tabular-nums">{formatINR(totals.netWorth)}</p>
               </div>
             </div>
             <div className="h-[220px] w-full">
@@ -326,20 +326,20 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
-            <div className="divide-y divide-[#EEF2F0]">
+          <div className="lg:col-span-7 bento-card p-6 space-y-4">
+            <div className="divide-y divide-[#F1F3F5]">
               {netWorthItems.map((item) => (
                 <div key={item.id} className="py-3 flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0E221E] truncate">{item.name}</p>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-sm font-medium text-[#0B0B0D] truncate">{item.name}</p>
+                    <p className="text-xs text-[#6B7280]">
                       {item.kind === 'asset' ? 'Asset' : 'Liability'} · {item.category}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span
                       className={`font-mono text-sm font-semibold tabular-nums ${
-                        item.kind === 'asset' ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                        item.kind === 'asset' ? 'text-[#00A86B]' : 'text-[#FF5428]'
                       }`}
                     >
                       {item.kind === 'liability' ? '−' : ''}
@@ -349,7 +349,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                       type="button"
                       onClick={() => handleDeleteNw(item.id)}
                       aria-label={`Delete ${item.name}`}
-                      className="text-[#64748B] hover:text-[#DC2626]"
+                      className="text-[#6B7280] hover:text-[#FF5428]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -357,11 +357,11 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                 </div>
               ))}
               {netWorthItems.length === 0 && (
-                <p className="py-6 text-sm text-[#64748B] text-center">No assets or liabilities added yet.</p>
+                <p className="py-6 text-sm text-[#6B7280] text-center">No assets or liabilities added yet.</p>
               )}
             </div>
 
-            <form onSubmit={handleAddNw} className="pt-4 border-t border-[#EEF2F0] grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <form onSubmit={handleAddNw} className="pt-4 border-t border-[#F1F3F5] grid grid-cols-1 sm:grid-cols-12 gap-3">
               <select
                 value={nwKind}
                 onChange={(e) => {
@@ -369,7 +369,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                   setNwKind(k);
                   setNwCategory(k === 'asset' ? 'Cash & Bank' : 'Student Loan');
                 }}
-                className="sm:col-span-3 px-3 py-2 text-xs bg-white border border-[#D4DDD9] rounded-lg"
+                className="sm:col-span-3 px-3 py-2 text-xs bg-white border border-[#E5E7EB] rounded-2xl"
               >
                 <option value="asset">Asset</option>
                 <option value="liability">Liability</option>
@@ -380,7 +380,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                 value={nwName}
                 onChange={(e) => setNwName(e.target.value)}
                 placeholder="Item name"
-                className="sm:col-span-4 px-3 py-2 text-sm border border-[#D4DDD9] rounded-lg"
+                className="sm:col-span-4 px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
               />
               <input
                 type="number"
@@ -389,12 +389,12 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                 value={nwAmount}
                 onChange={(e) => setNwAmount(e.target.value)}
                 placeholder="Amount ₹"
-                className="sm:col-span-3 px-3 py-2 text-sm font-mono border border-[#D4DDD9] rounded-lg"
+                className="sm:col-span-3 px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
               />
               <button
                 type="submit"
                 disabled={savingNw}
-                className="sm:col-span-2 px-3 py-2 text-xs font-semibold text-white bg-[#064E46] rounded-lg hover:bg-[#053C36] disabled:opacity-60"
+                className="sm:col-span-2 px-3 py-2 text-xs font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60"
               >
                 Add
               </button>
