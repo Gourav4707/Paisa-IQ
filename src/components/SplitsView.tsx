@@ -142,7 +142,7 @@ export function SplitsView({ splits, onRefresh }: SplitsViewProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Wi-Fi & Electricity"
-              className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1"
             />
           </label>
           <label className="block">
@@ -155,7 +155,7 @@ export function SplitsView({ splits, onRefresh }: SplitsViewProps) {
               value={totalAmount}
               onChange={(e) => setTotalAmount(e.target.value)}
               placeholder="1800"
-              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1 font-mono"
             />
           </label>
           <label className="block">
@@ -166,7 +166,7 @@ export function SplitsView({ splits, onRefresh }: SplitsViewProps) {
               value={paidBy}
               onChange={(e) => setPaidBy(e.target.value)}
               placeholder="You"
-              className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1"
             />
           </label>
           <label className="block">
@@ -174,7 +174,7 @@ export function SplitsView({ splits, onRefresh }: SplitsViewProps) {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1"
             >
               <option>Hostel &amp; Mess</option>
               <option>Utilities</option>
@@ -193,16 +193,16 @@ export function SplitsView({ splits, onRefresh }: SplitsViewProps) {
               value={memberNames}
               onChange={(e) => setMemberNames(e.target.value)}
               placeholder="You, Rohan, Kabir"
-              className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1"
             />
           </label>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60 whitespace-nowrap"
+            className="paisa-btn-primary min-h-[42px] px-5"
           >
             <Plus className="w-4 h-4" />
-            {saving ? 'Saving...' : 'Create split'}
+            {saving ? 'Saving…' : 'Create split'}
           </button>
         </div>
       </form>
@@ -243,7 +243,7 @@ export function SplitsView({ splits, onRefresh }: SplitsViewProps) {
                     <button
                       type="button"
                       onClick={() => handleToggleSettled(s, idx)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                      className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
                         p.settled
                           ? 'text-[#14532D] bg-[#F0FDF4] hover:bg-[#DCFCE7]'
                           : 'text-[#0B0B0D] bg-[#F4F1FF] hover:bg-[#E6E0FF]'

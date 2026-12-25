@@ -184,7 +184,7 @@ export function LoginPage({ initialEmail = '', authError, onBack }: LoginPagePro
                     fontSize="58"
                     fontWeight="700"
                     fill="#6E4506"
-                    fontFamily="Outfit, Plus Jakarta Sans, system-ui, sans-serif"
+                    fontFamily="Space Grotesk, Manrope, system-ui, sans-serif"
                   >
                     ₹
                   </text>

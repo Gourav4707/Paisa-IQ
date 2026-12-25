@@ -1,6 +1,8 @@
-export type TransactionType = 'expense' | 'income';
+export type TransactionType = 'expense' | 'income' | 'transfer';
 export type PaymentMethod = 'UPI' | 'Cash' | 'Card' | 'Bank';
-export type TransactionSource = 'manual' | 'csv' | 'receipt';
+export type TransactionSource = 'manual' | 'csv' | 'receipt' | 'bank_sync';
+export type RecurrenceRule = '' | 'weekly' | 'monthly' | 'yearly';
+export type AccountType = 'bank' | 'upi' | 'cash' | 'card' | 'investment';
 export type PreferredLanguage = 'Hinglish' | 'Hindi' | 'English';
 export type UserType = 'Student' | 'Professional';
 
@@ -20,6 +22,16 @@ export interface UserProfile {
   onboarded: boolean;
 }
 
+export interface AccountRecord {
+  id: number;
+  name: string;
+  type: AccountType;
+  openingBalance: number;
+  currentBalance: number;
+  currency: string;
+  isDefault: boolean;
+}
+
 export interface TransactionRecord {
   id: number;
   type: TransactionType;
@@ -28,9 +40,112 @@ export interface TransactionRecord {
   merchant: string;
   note: string;
   paymentMethod: PaymentMethod;
+  accountId: number | null;
+  toAccountId: number | null;
   date: string;
   source: TransactionSource;
+  isRecurring: boolean;
+  recurrenceRule: RecurrenceRule;
+  clientRequestId?: string | null;
   createdAt?: string;
+}
+
+export interface PaginatedTransactionsResponse {
+  items: TransactionRecord[];
+  total: number;
+  limit: number;
+  offset: number;
+  hasMore: boolean;
+}
+
+export interface AnalyticsResponse {
+  period: string;
+  label: string;
+  from: string | null;
+  to: string | null;
+  totals: {
+    income: number;
+    expense: number;
+    netSavings: number;
+    savingsRate: number;
+    transferVolume: number;
+    transactionCount: number;
+  };
+  categorySpending: { category: string; amount: number; count: number; pct: number }[];
+  monthlySeries: { month: string; label: string; income: number; expense: number; net: number }[];
+  dailySeries: {
+    date: string;
+    label: string;
+    income: number;
+    expense: number;
+    net: number;
+    cumulativeNet: number;
+  }[];
+  budgetUtilization: {
+    category: string;
+    limit: number;
+    spent: number;
+    remaining: number;
+    pct: number;
+  }[];
+  recurring: {
+    monthlyEquivalent: number;
+    activeSubscriptions: number;
+    recurringTransactions: number;
+  };
+  accounts: AccountRecord[];
+  totalAccountBalance: number;
+  netWorth: {
+    assets: number;
+    liabilities: number;
+    net: number;
+  };
+  unusualSpends: { id: number; merchant: string; category: string; amount: number; date: string; reason: string }[];
+}
+
+export interface BankStatusResponse {
+  configured: boolean;
+  provider: string | null;
+  status: string;
+  message: string;
+  supportedFallback: string;
+  connections: {
+    id: number;
+    provider: string;
+    institutionName: string;
+    status: string;
+    lastSyncedAt: string | null;
+    consentExpiresAt: string | null;
+    lastError: string | null;
+  }[];
+  recentLogs: {
+    id: number;
+    status: string;
+    importedCount: number;
+    duplicateCount: number;
+    errorMessage: string | null;
+    startedAt: string;
+  }[];
+}
+
+export interface BillingStatusResponse {
+  configured: boolean;
+  webhookConfigured: boolean;
+  keyId: string | null;
+  message: string;
+  plans: {
+    trial: { id: 'trial'; name: string; amountInr: number; durationDays: number };
+    monthly: { id: 'monthly'; name: string; amountInr: number; amountPaise: number; durationDays: number };
+    annual: { id: 'annual'; name: string; amountInr: number; amountPaise: number; durationDays: number };
+  };
+  subscription: {
+    plan: 'free' | 'trial' | 'monthly' | 'annual';
+    status: 'inactive' | 'trialing' | 'active' | 'past_due' | 'cancelled' | 'expired';
+    trialEndsAt: string | null;
+    currentPeriodEnd: string | null;
+    cancelledAt: string | null;
+    entitled: boolean;
+  };
 }
 
 export interface BudgetLimitRecord {
@@ -108,6 +223,7 @@ export interface PaperTradeRecord {
 
 export interface DashboardSnapshot {
   user: UserProfile;
+  accounts: AccountRecord[];
   transactions: TransactionRecord[];
   budgets: BudgetLimitRecord[];
   goals: SavingsGoalRecord[];
@@ -142,3 +258,5 @@ export const INCOME_CATEGORIES = [
   'Gift',
   'Other Income',
 ] as const;
+
+export const TRANSFER_CATEGORIES = ['Self Transfer', 'Account Top-Up', 'Credit Card Payment'] as const;

@@ -1,0 +1,47 @@
+{
+  "id": "/",
+  "name": "PaisaIQ — Intelligent Personal Finance",
+  "short_name": "PaisaIQ",
+  "description": "Smart personal finance, budgeting, AI money coaching, expense splitting, and wealth planning for India.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "categories": ["finance", "productivity"],
+  "theme_color": "#0B0B0D",
+  "background_color": "#ECEEF0",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Transaction",
+      "short_name": "Add",
+      "url": "/?tab=transactions",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "AI Coach",
+      "short_name": "Coach",
+      "url": "/?tab=coach",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

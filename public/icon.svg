@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PaisaIQ">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#8C52FF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0B0B0D"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <g stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="168" y1="146" x2="344" y2="146"/>
+    <line x1="168" y1="208" x2="344" y2="208"/>
+    <path d="M224 146 C318 146, 318 270, 224 270 L182 270 L328 380"/>
+  </g>
+  <circle cx="354" cy="350" r="22" fill="#00D395"/>
+</svg>

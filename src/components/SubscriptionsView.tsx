@@ -118,7 +118,7 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Spotify Student"
-            className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+            className="paisa-input mt-1"
           />
         </label>
         <label className="block">
@@ -131,7 +131,7 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="59"
-            className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
+            className="paisa-input mt-1 font-mono"
           />
         </label>
         <label className="block">
@@ -139,7 +139,7 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
           <select
             value={billingCycle}
             onChange={(e) => setBillingCycle(e.target.value as 'Monthly' | 'Annual')}
-            className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#E5E7EB] rounded-2xl"
+            className="paisa-input mt-1"
           >
             <option value="Monthly">Monthly</option>
             <option value="Annual">Annual</option>
@@ -152,13 +152,13 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
             required
             value={nextBillingDate}
             onChange={(e) => setNextBillingDate(e.target.value)}
-            className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+            className="paisa-input mt-1"
           />
         </label>
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60"
+          className="paisa-btn-primary min-h-[42px] w-full"
         >
           <Plus className="w-4 h-4" />
           Add
@@ -194,10 +194,10 @@ export function SubscriptionsView({ subscriptions, onRefresh }: SubscriptionsVie
                       <button
                         type="button"
                         onClick={() => handleToggle(sub)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-md ${
+                        className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
                           sub.active
                             ? 'text-[#14532D] bg-[#F0FDF4] hover:bg-[#DCFCE7]'
-                            : 'text-[#6B7280] bg-[#F1F5F3] hover:bg-[#E2E8E5]'
+                            : 'text-[#52525B] bg-[#F4F5F7] hover:bg-[#E5E7EB]'
                         }`}
                       >
                         {sub.active ? 'Active' : 'Paused'}

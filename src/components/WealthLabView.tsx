@@ -161,7 +161,7 @@ export function WealthLabView({ virtualCash, positions, trades, onRefresh }: Wea
       </div>
 
       {/* Mode tabs */}
-      <div className="inline-flex items-center gap-1 p-1 bg-white rounded-2xl w-fit">
+      <div className="inline-flex items-center gap-1 p-1.5 bg-white border border-black/[0.045] rounded-full shadow-[0_2px_10px_rgba(15,23,42,0.03)] w-fit max-w-full overflow-x-auto">
         {[
           { id: 'loan', label: 'Education Loan & 80E' },
           { id: 'sip', label: 'SIP Compounding' },
@@ -171,8 +171,10 @@ export function WealthLabView({ virtualCash, positions, trades, onRefresh }: Wea
             key={t.id}
             type="button"
             onClick={() => setLabTab(t.id as 'loan' | 'sip' | 'paper')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              labTab === t.id ? 'bg-white text-[#0B0B0D] shadow-xs' : 'text-[#52525B] hover:text-[#0B0B0D]'
+            className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+              labTab === t.id
+                ? 'bg-[#0B0B0D] text-white shadow-xs'
+                : 'text-[#52525B] hover:text-[#0B0B0D] hover:bg-[#F4F5F7]'
             }`}
           >
             {t.label}
@@ -226,7 +228,11 @@ export function WealthLabView({ virtualCash, positions, trades, onRefresh }: Wea
             </label>
             <label className="block pt-1">
               <span className="text-xs text-[#52525B]">Estimated Tax Slab (Old Regime, Sec 80E)</span>
-              <select value={taxSlab} onChange={(e) => setTaxSlab(Number(e.target.value))} className="mt-1 w-full px-3 py-1.5 text-xs bg-white border border-[#E5E7EB] rounded-2xl">
+              <select
+                value={taxSlab}
+                onChange={(e) => setTaxSlab(Number(e.target.value))}
+                className="paisa-input mt-1.5 text-xs min-h-[38px]"
+              >
                 <option value={0}>0% (Below slab)</option>
                 <option value={5}>5% slab</option>
                 <option value={20}>20% slab</option>
@@ -463,19 +469,19 @@ export function WealthLabView({ virtualCash, positions, trades, onRefresh }: Wea
                   <p className="text-xs text-[#14532D] bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl px-3 py-2">{paperSuccess}</p>
                 )}
 
-                <form onSubmit={handleOrder} className="pt-3 border-t border-[#F1F3F5] flex flex-wrap items-end gap-3">
-                  <div className="inline-flex p-0.5 bg-[#F1F3F5] rounded-md">
+                <form onSubmit={handleOrder} className="pt-4 border-t border-[#F1F3F5] flex flex-wrap items-end gap-3">
+                  <div className="inline-flex p-1 bg-[#F1F3F5] rounded-full">
                     {(['BUY', 'SELL'] as const).map((s) => (
                       <button
                         key={s}
                         type="button"
                         onClick={() => setOrderSide(s)}
-                        className={`px-4 py-1.5 text-xs font-semibold rounded transition-colors ${
+                        className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-colors ${
                           orderSide === s
                             ? s === 'BUY'
                               ? 'bg-[#0B0B0D] text-white'
                               : 'bg-[#FF5428] text-white'
-                            : 'text-[#52525B]'
+                            : 'text-[#52525B] hover:text-[#0B0B0D]'
                         }`}
                       >
                         {s}
@@ -490,21 +496,21 @@ export function WealthLabView({ virtualCash, positions, trades, onRefresh }: Wea
                       step="1"
                       value={orderQty}
                       onChange={(e) => setOrderQty(e.target.value)}
-                      className="mt-1 w-full px-3 py-1.5 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
+                      className="paisa-input mt-1 min-h-[38px] py-1.5 font-mono"
                     />
                   </label>
                   <div className="text-xs text-[#6B7280] pb-2 flex-1 min-w-[140px]">
                     Est. Order Value:{' '}
-                    <span className="font-mono font-semibold text-[#0B0B0D]">
+                    <span className="font-mono font-semibold text-[#0B0B0D] tabular-nums">
                       {formatINR(selectedAsset.price * Math.max(0, parseInt(orderQty || '0', 10)), 2)}
                     </span>
                   </div>
                   <button
                     type="submit"
                     disabled={ordering}
-                    className="px-5 py-2 text-xs font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-50"
+                    className="paisa-btn-primary px-5"
                   >
-                    {ordering ? 'Executing...' : `Place ${orderSide} order`}
+                    {ordering ? 'Executing…' : `Place ${orderSide} order`}
                   </button>
                 </form>
               </div>

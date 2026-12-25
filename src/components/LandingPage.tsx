@@ -120,18 +120,19 @@ export function LandingPage({ onGoToLogin }: LandingPageProps) {
             {/* Centered pill input + black button matching Video 1 */}
             <form
               onSubmit={handleHeroSubmit}
-              className="mt-8 max-w-md mx-auto flex items-center bg-white border border-[#E4E1F0] rounded-full p-1.5 shadow-[0_10px_30px_rgba(124,92,255,0.09)]"
+              className="mt-8 max-w-md mx-auto flex items-center bg-white border border-[#E4E1F0] rounded-full p-1.5 shadow-[0_12px_36px_rgba(124,92,255,0.12)]"
             >
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="flex-1 min-w-0 px-4 py-2 text-sm bg-transparent text-[#0B0B0D] placeholder:text-[#9CA3AF] focus:outline-none"
+                aria-label="Email address"
+                className="flex-1 min-w-0 min-h-[44px] px-4 py-2 text-sm bg-transparent text-[#0B0B0D] placeholder:text-[#6B7280] focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0B0B0D] rounded-full hover:bg-[#232329] transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white bg-[#0B0B0D] rounded-full hover:bg-[#232329] transition-colors whitespace-nowrap shrink-0"
               >
                 Start free
               </button>
@@ -429,25 +430,25 @@ export function LandingPage({ onGoToLogin }: LandingPageProps) {
           </div>
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <article className="rounded-3xl bg-[#F7F7F9] p-7 border border-[#ECEEF0] flex flex-col justify-between">
+            <article className="bento-card-interactive rounded-3xl bg-[#F7F7F9] p-7 border border-[#ECEEF0] flex flex-col justify-between">
               <div>
                 <TrendingUp className="w-5 h-5 text-[#0B0B0D]" />
                 <h3 className="mt-4 font-display text-xl font-bold text-[#0B0B0D]">Wealth boost</h3>
-                <p className="mt-2 text-sm text-[#6B7280] leading-relaxed">
+                <p className="mt-2 text-sm text-[#52525B] leading-relaxed">
                   Track pocket money, stipends, and SIP growth in one crisp view so your balance grows every semester.
                 </p>
               </div>
               <div className="mt-6 rounded-2xl bg-gradient-to-br from-[#7C5CFF] to-[#987CFF] p-4 text-white">
-                <p className="text-xs opacity-80">SIP Corpus · 10 yrs</p>
+                <p className="text-xs opacity-85">SIP Corpus · 10 yrs</p>
                 <p className="mt-2 font-mono text-2xl font-bold tabular-nums">₹5.6L</p>
               </div>
             </article>
 
-            <article className="rounded-3xl bg-[#F7F7F9] p-7 border border-[#ECEEF0] flex flex-col justify-between">
+            <article className="bento-card-interactive rounded-3xl bg-[#F7F7F9] p-7 border border-[#ECEEF0] flex flex-col justify-between">
               <div>
                 <PiggyBank className="w-5 h-5 text-[#0B0B0D]" />
                 <h3 className="mt-4 font-display text-xl font-bold text-[#0B0B0D]">Savings and habits</h3>
-                <p className="mt-2 text-sm text-[#6B7280] leading-relaxed">
+                <p className="mt-2 text-sm text-[#52525B] leading-relaxed">
                   Visual category limits alert you at 80% and 100% before late-night orders derail your month.
                 </p>
               </div>
@@ -469,11 +470,11 @@ export function LandingPage({ onGoToLogin }: LandingPageProps) {
               </div>
             </article>
 
-            <article className="rounded-3xl bg-[#F7F7F9] p-7 border border-[#ECEEF0] flex flex-col justify-between">
+            <article className="bento-card-interactive rounded-3xl bg-[#F7F7F9] p-7 border border-[#ECEEF0] flex flex-col justify-between">
               <div>
                 <Lightbulb className="w-5 h-5 text-[#0B0B0D]" />
                 <h3 className="mt-4 font-display text-xl font-bold text-[#0B0B0D]">PaisaIQ effect</h3>
-                <p className="mt-2 text-sm text-[#6B7280] leading-relaxed">
+                <p className="mt-2 text-sm text-[#52525B] leading-relaxed">
                   Pair real AI coaching in Hindi, Hinglish, or English with 14 bite-sized financial literacy modules.
                 </p>
               </div>
@@ -592,11 +593,11 @@ export function LandingPage({ onGoToLogin }: LandingPageProps) {
             </button>
           </div>
 
-          <p className="mt-10 font-display text-[64px] sm:text-[120px] lg:text-[168px] font-bold tracking-tighter leading-none text-white/90 text-center select-none">
+          <p className="mt-10 font-display text-[clamp(3.75rem,17vw,10.5rem)] font-bold tracking-tighter leading-none text-white/90 text-center select-none">
             paisaiq
           </p>
 
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B7280]">
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#52525B]">
             <span>© {new Date().getFullYear()} PaisaIQ Web · Educational personal finance workspace</span>
             <span>Never asks for UPI PINs, OTPs, or banking passwords</span>
           </div>

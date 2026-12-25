@@ -15,6 +15,17 @@ export function AcademyView({ progress, onRefresh }: AcademyViewProps) {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [topicFilter, setTopicFilter] = useState<string>('All');
+
+  const topics = useMemo(() => {
+    const set = new Set(ACADEMY_LESSONS.map((l) => l.topic));
+    return ['All', ...Array.from(set)];
+  }, []);
+
+  const filteredLessons = useMemo(
+    () => (topicFilter === 'All' ? ACADEMY_LESSONS : ACADEMY_LESSONS.filter((l) => l.topic === topicFilter)),
+    [topicFilter],
+  );
 
   const progressMap = useMemo(() => {
     const map = new Map<string, AcademyProgressRecord>();
@@ -212,26 +223,48 @@ export function AcademyView({ progress, onRefresh }: AcademyViewProps) {
         </div>
       </div>
 
-      {/* Progress strip */}
-      <div className="bento-card p-4 flex items-center gap-4">
-        <div className="flex-1 h-2 bg-[#F1F3F5] rounded-full overflow-hidden">
-          <div className="h-full bg-[#0B0B0D] rounded-full transition-all" style={{ width: `${pctComplete}%` }} />
+      {/* Progress & Topic Filter Strip */}
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+        <div className="bento-card px-5 py-3.5 flex items-center gap-4 flex-1">
+          <div className="flex-1 h-2.5 bg-[#F1F3F5] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#845CF6] rounded-full transition-all duration-300"
+              style={{ width: `${pctComplete}%` }}
+            />
+          </div>
+          <span className="font-mono text-xs font-semibold text-[#0B0B0D] tabular-nums whitespace-nowrap shrink-0">
+            {pctComplete}% done
+          </span>
         </div>
-        <span className="font-mono text-xs font-semibold text-[#0B0B0D] tabular-nums shrink-0">
-          {pctComplete}% done
-        </span>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          {topics.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTopicFilter(t)}
+              className={`px-3.5 py-2 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 border ${
+                topicFilter === t
+                  ? 'bg-[#0B0B0D] text-white border-[#0B0B0D]'
+                  : 'bg-white text-[#52525B] border-black/[0.045] hover:text-[#0B0B0D]'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Module Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {ACADEMY_LESSONS.map((lesson) => {
+        {filteredLessons.map((lesson) => {
           const rec = progressMap.get(lesson.id);
           return (
             <button
               key={lesson.id}
               type="button"
               onClick={() => handleOpenLesson(lesson)}
-              className="text-left bento-card p-5 hover:border-[#845CF6]/50 transition-colors flex flex-col justify-between gap-4"
+              className="text-left bento-card bento-card-interactive p-5 sm:p-6 flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280]">
@@ -245,7 +278,7 @@ export function AcademyView({ progress, onRefresh }: AcademyViewProps) {
                 </h3>
                 <p className="mt-1.5 text-xs text-[#52525B] leading-relaxed">{lesson.summary}</p>
               </div>
-              <p className="text-xs font-medium text-[#0B0B0D]">
+              <p className={`text-xs font-semibold ${rec?.completed ? 'text-[#00A86B]' : 'text-[#845CF6]'}`}>
                 {rec?.completed ? `Completed · Quiz ${rec.quizScore}%` : 'Start module →'}
               </p>
             </button>

@@ -9,12 +9,83 @@ export function formatINR(value: number, maximumFractionDigits = 0): string {
 }
 
 export function formatShortINR(value: number): string {
-  const abs = Math.abs(value);
-  const sign = value < 0 ? '-' : '';
+  const num = Number.isFinite(value) ? value : 0;
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
   if (abs >= 10000000) return `${sign}₹${(abs / 10000000).toFixed(2)}Cr`;
   if (abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(2)}L`;
   if (abs >= 1000) return `${sign}₹${(abs / 1000).toFixed(1)}k`;
-  return formatINR(value);
+  return formatINR(num);
+}
+
+export type AnalyticsPeriod =
+  | 'week'
+  | 'month'
+  | 'last_month'
+  | '3m'
+  | '6m'
+  | 'year'
+  | 'custom'
+  | 'all';
+
+function toYMD(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function computePeriodBounds(
+  period: AnalyticsPeriod,
+  customFrom?: string,
+  customTo?: string,
+  now: Date = new Date(),
+): { from: string | null; to: string | null; label: string } {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  switch (period) {
+    case 'week': {
+      const start = new Date(today);
+      start.setDate(start.getDate() - 6);
+      return { from: toYMD(start), to: toYMD(today), label: 'Last 7 days' };
+    }
+    case 'month': {
+      const start = new Date(today.getFullYear(), today.getMonth(), 1);
+      const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      return { from: toYMD(start), to: toYMD(end), label: 'This Month' };
+    }
+    case 'last_month': {
+      const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      const end = new Date(today.getFullYear(), today.getMonth(), 0);
+      return { from: toYMD(start), to: toYMD(end), label: 'Last Month' };
+    }
+    case '3m': {
+      const start = new Date(today.getFullYear(), today.getMonth() - 2, 1);
+      return { from: toYMD(start), to: toYMD(today), label: 'Last 3 Months' };
+    }
+    case '6m': {
+      const start = new Date(today.getFullYear(), today.getMonth() - 5, 1);
+      return { from: toYMD(start), to: toYMD(today), label: 'Last 6 Months' };
+    }
+    case 'year': {
+      const start = new Date(today.getFullYear(), 0, 1);
+      return { from: toYMD(start), to: toYMD(today), label: `Year ${today.getFullYear()}` };
+    }
+    case 'custom': {
+      const validFrom = customFrom && /^\d{4}-\d{2}-\d{2}$/.test(customFrom) ? customFrom : null;
+      const validTo = customTo && /^\d{4}-\d{2}-\d{2}$/.test(customTo) ? customTo : null;
+      if (validFrom && validTo && validFrom > validTo) {
+        return { from: validTo, to: validFrom, label: `${validTo} to ${validFrom}` };
+      }
+      return {
+        from: validFrom,
+        to: validTo,
+        label: validFrom && validTo ? `${validFrom} to ${validTo}` : 'Custom Range',
+      };
+    }
+    case 'all':
+    default:
+      return { from: null, to: null, label: 'All Time' };
+  }
 }
 
 export interface LoanScheduleRow {
@@ -204,6 +275,85 @@ export interface ParsedCsvRow {
   category: string;
   paymentMethod: 'UPI' | 'Cash' | 'Card' | 'Bank';
   note: string;
+  duplicateKey: string;
+}
+
+/**
+ * Parses YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY (Indian bank statements), and DD-MMM-YYYY dates.
+ */
+export function normalizeStatementDate(raw: string, fallbackYmd?: string): string | null {
+  const cleaned = raw.trim().replace(/\//g, '-').replace(/\./g, '-');
+  if (!cleaned) return fallbackYmd ?? null;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
+    const [y, m, d] = cleaned.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d) {
+      return cleaned;
+    }
+    return fallbackYmd ?? null;
+  }
+
+  // Indian DD-MM-YYYY or DD-MM-YY
+  const dmy = cleaned.match(/^(\d{1,2})-(\d{1,2})-(\d{2,4})$/);
+  if (dmy) {
+    const day = Number(dmy[1]);
+    const month = Number(dmy[2]);
+    const year = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      const dt = new Date(Date.UTC(year, month - 1, day));
+      if (dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day) {
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+    }
+    return fallbackYmd ?? null;
+  }
+
+  // DD-MMM-YYYY (e.g., 25-Dec-2026)
+  const parsed = new Date(cleaned);
+  if (!Number.isNaN(parsed.getTime())) {
+    const y = parsed.getFullYear();
+    const m = String(parsed.getMonth() + 1).padStart(2, '0');
+    const d = String(parsed.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  return fallbackYmd ?? null;
+}
+
+export function buildClientDuplicateKey(row: {
+  date: string;
+  type: string;
+  amount: number;
+  merchant: string;
+}): string {
+  const paise = Math.round((row.amount + Number.EPSILON) * 100);
+  const merchant = row.merchant.toLowerCase().replace(/\s+/g, ' ').trim();
+  return `${row.date}|${row.type}|${paise}|${merchant}`;
+}
+
+export function splitCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++; // escaped quote ""
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      out.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  out.push(current.trim());
+  return out;
 }
 
 export function parseBankStatementCsv(csvText: string): ParsedCsvRow[] {
@@ -214,34 +364,13 @@ export function parseBankStatementCsv(csvText: string): ParsedCsvRow[] {
   if (lines.length < 2) return [];
 
   const rows: ParsedCsvRow[] = [];
-  const today = new Date().toISOString().slice(0, 10);
-
-  const splitCsvLine = (line: string): string[] => {
-    const out: string[] = [];
-    let current = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        inQuotes = !inQuotes;
-      } else if (ch === ',' && !inQuotes) {
-        out.push(current.trim());
-        current = '';
-      } else {
-        current += ch;
-      }
-    }
-    out.push(current.trim());
-    return out;
-  };
-
   const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
   const dateIdx = headers.findIndex((h) => h.includes('date'));
   const descIdx = headers.findIndex((h) =>
     /desc|narration|merchant|particular|remark|title|name/.test(h),
   );
-  const debitIdx = headers.findIndex((h) => /debit|withdrawal|dr/.test(h));
-  const creditIdx = headers.findIndex((h) => /credit|deposit|cr/.test(h));
+  const debitIdx = headers.findIndex((h) => /debit|withdrawal|\bdr\b/.test(h));
+  const creditIdx = headers.findIndex((h) => /credit|deposit|\bcr\b/.test(h));
   const amountIdx = headers.findIndex((h) => /amount|amt/.test(h));
   const typeIdx = headers.findIndex((h) => h.includes('type'));
 
@@ -250,26 +379,23 @@ export function parseBankStatementCsv(csvText: string): ParsedCsvRow[] {
     if (cols.length < 2) continue;
 
     const rawDesc = cols[descIdx >= 0 ? descIdx : 1] || 'Bank Transaction';
-    const rawDate = (cols[dateIdx >= 0 ? dateIdx : 0] || today).replace(/\//g, '-');
-    const normalizedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
-      ? rawDate
-      : (() => {
-          const parsed = new Date(rawDate);
-          return Number.isNaN(parsed.getTime()) ? today : parsed.toISOString().slice(0, 10);
-        })();
+    const rawDate = cols[dateIdx >= 0 ? dateIdx : 0] || '';
+    const normalizedDate = normalizeStatementDate(rawDate);
+    if (!normalizedDate) continue;
 
     let amount = 0;
     let type: 'expense' | 'income' = 'expense';
 
     const cleanNum = (s?: string) => {
       if (!s) return 0;
-      const n = parseFloat(s.replace(/[^0-9.-]/g, ''));
+      const cleaned = s.replace(/[,₹\s]/g, '').replace(/[^0-9.-]/g, '');
+      const n = parseFloat(cleaned);
       return Number.isFinite(n) ? n : 0;
     };
 
     if (debitIdx >= 0 || creditIdx >= 0) {
-      const dr = Math.abs(cleanNum(cols[debitIdx]));
-      const cr = Math.abs(cleanNum(cols[creditIdx]));
+      const dr = debitIdx >= 0 ? Math.abs(cleanNum(cols[debitIdx])) : 0;
+      const cr = creditIdx >= 0 ? Math.abs(cleanNum(cols[creditIdx])) : 0;
       if (dr > 0) {
         amount = dr;
         type = 'expense';
@@ -280,7 +406,7 @@ export function parseBankStatementCsv(csvText: string): ParsedCsvRow[] {
     } else if (amountIdx >= 0) {
       const rawAmt = cleanNum(cols[amountIdx]);
       const rawType = typeIdx >= 0 ? (cols[typeIdx] || '').toLowerCase() : '';
-      if (rawType.includes('inc') || rawType.includes('cr') || rawAmt > 0 && rawType.includes('credit')) {
+      if (rawType.includes('inc') || rawType.includes('cr') || (rawAmt > 0 && rawType.includes('credit'))) {
         type = 'income';
         amount = Math.abs(rawAmt);
       } else if (rawAmt < 0) {
@@ -294,7 +420,9 @@ export function parseBankStatementCsv(csvText: string): ParsedCsvRow[] {
 
     if (amount <= 0) continue;
 
-    const merchant = rawDesc.replace(/UPI\/|IMPS\/|NEFT\/|POS\//gi, '').slice(0, 60).trim() || 'Transaction';
+    const roundedAmount = Math.round((amount + Number.EPSILON) * 100) / 100;
+    const merchant =
+      rawDesc.replace(/UPI\/|IMPS\/|NEFT\/|POS\//gi, '').slice(0, 60).trim() || 'Transaction';
     const paymentMethod: 'UPI' | 'Card' | 'Bank' = /upi/i.test(rawDesc)
       ? 'UPI'
       : /pos|card/i.test(rawDesc)
@@ -304,11 +432,17 @@ export function parseBankStatementCsv(csvText: string): ParsedCsvRow[] {
     rows.push({
       date: normalizedDate,
       merchant,
-      amount: Math.round(amount * 100) / 100,
+      amount: roundedAmount,
       type,
       category: type === 'income' ? 'Other Income' : autoCategorizeMerchant(rawDesc),
       paymentMethod,
       note: 'Imported via CSV statement',
+      duplicateKey: buildClientDuplicateKey({
+        date: normalizedDate,
+        type,
+        amount: roundedAmount,
+        merchant,
+      }),
     });
   }
 

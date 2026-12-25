@@ -156,7 +156,8 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {goals.map((g) => {
+          {goals.map((g, i) => {
+            const barColors = ['#00D084', '#845CF6', '#F9C823', '#54B6FF', '#FF5428'];
             const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100)) : 0;
             const remaining = Math.max(0, g.targetAmount - g.currentAmount);
             return (
@@ -173,7 +174,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                       type="button"
                       onClick={() => handleDeleteGoal(g.id)}
                       aria-label={`Delete ${g.title}`}
-                      className="p-1 text-[#6B7280] hover:text-[#FF5428]"
+                      className="p-1.5 rounded-full text-[#6B7280] hover:text-[#FF5428] hover:bg-[#FEF2F2] transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -183,36 +184,28 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                     {formatINR(g.currentAmount)}
                     <span className="text-xs font-normal text-[#6B7280]"> / {formatINR(g.targetAmount)}</span>
                   </p>
-                  <div className="mt-2 h-2 w-full bg-[#F1F3F5] rounded-full overflow-hidden">
-                    <div className="h-full bg-[#0B0B0D] rounded-full" style={{ width: `${pct}%` }} />
+                  <div className="mt-2.5 h-2.5 w-full bg-[#F1F3F5] rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${pct}%`, backgroundColor: barColors[i % barColors.length] }}
+                    />
                   </div>
-                  <p className="mt-1.5 text-xs text-[#6B7280]">
+                  <p className="mt-2 text-xs text-[#6B7280] tabular-nums">
                     {pct}% complete · {remaining > 0 ? `${formatINR(remaining)} left` : 'Goal reached'}
                   </p>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleContribute(g, 500)}
-                    className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-md hover:bg-[#E6E0FF]"
-                  >
-                    +₹500
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleContribute(g, 1000)}
-                    className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-md hover:bg-[#E6E0FF]"
-                  >
-                    +₹1,000
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleContribute(g, 2500)}
-                    className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-md hover:bg-[#E6E0FF]"
-                  >
-                    +₹2,500
-                  </button>
+                  {[500, 1000, 2500].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => handleContribute(g, amt)}
+                      className="flex-1 py-1.5 text-xs font-medium text-[#0B0B0D] bg-[#F4F1FF] rounded-full hover:bg-[#E6E0FF] transition-colors tabular-nums"
+                    >
+                      +{formatINR(amt)}
+                    </button>
+                  ))}
                 </div>
               </div>
             );
@@ -228,7 +221,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Emergency Buffer"
-              className="mt-1 w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1"
             />
           </label>
           <label className="block">
@@ -240,7 +233,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
               value={targetAmount}
               onChange={(e) => setTargetAmount(e.target.value)}
               placeholder="15000"
-              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1 font-mono"
             />
           </label>
           <label className="block">
@@ -251,7 +244,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
               value={currentAmount}
               onChange={(e) => setCurrentAmount(e.target.value)}
               placeholder="0"
-              className="mt-1 w-full px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1 font-mono"
             />
           </label>
           <label className="block">
@@ -259,7 +252,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
             <select
               value={goalCategory}
               onChange={(e) => setGoalCategory(e.target.value)}
-              className="mt-1 w-full px-3 py-2 text-sm bg-white border border-[#E5E7EB] rounded-2xl"
+              className="paisa-input mt-1"
             >
               <option>Emergency</option>
               <option>Tech</option>
@@ -271,7 +264,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
           <button
             type="submit"
             disabled={savingGoal}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60"
+            className="paisa-btn-primary min-h-[42px] w-full"
           >
             <Plus className="w-4 h-4" />
             Add goal
@@ -369,7 +362,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                   setNwKind(k);
                   setNwCategory(k === 'asset' ? 'Cash & Bank' : 'Student Loan');
                 }}
-                className="sm:col-span-3 px-3 py-2 text-xs bg-white border border-[#E5E7EB] rounded-2xl"
+                className="paisa-input sm:col-span-3 text-xs"
               >
                 <option value="asset">Asset</option>
                 <option value="liability">Liability</option>
@@ -380,7 +373,7 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                 value={nwName}
                 onChange={(e) => setNwName(e.target.value)}
                 placeholder="Item name"
-                className="sm:col-span-4 px-3 py-2 text-sm border border-[#E5E7EB] rounded-2xl"
+                className="paisa-input sm:col-span-4"
               />
               <input
                 type="number"
@@ -389,12 +382,12 @@ export function GoalsNetWorthView({ goals, netWorthItems, onRefresh }: GoalsNetW
                 value={nwAmount}
                 onChange={(e) => setNwAmount(e.target.value)}
                 placeholder="Amount ₹"
-                className="sm:col-span-3 px-3 py-2 text-sm font-mono border border-[#E5E7EB] rounded-2xl"
+                className="paisa-input sm:col-span-3 font-mono"
               />
               <button
                 type="submit"
                 disabled={savingNw}
-                className="sm:col-span-2 px-3 py-2 text-xs font-semibold text-white bg-[#0B0B0D] rounded-2xl hover:bg-[#232329] disabled:opacity-60"
+                className="paisa-btn-primary min-h-[42px] sm:col-span-2"
               >
                 Add
               </button>

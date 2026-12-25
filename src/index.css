@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Space Grotesk", "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -12,6 +12,8 @@
     background-color: #eceef0;
     color: #0b0b0d;
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -19,6 +21,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -26,13 +29,22 @@
   [role="button"] {
     cursor: pointer;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #845cf6;
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature diagonal striped violet hatch matching reference dashboard */
+/* Signature diagonal striped violet hatch */
 .bg-hatch-violet {
   background-color: #845cf6;
   background-image: repeating-linear-gradient(
@@ -48,38 +60,130 @@
   background-color: #f3f4f6;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(17, 24, 39, 0.05),
-    rgba(17, 24, 39, 0.05) 2px,
+    rgba(17, 24, 39, 0.055),
+    rgba(17, 24, 39, 0.055) 2px,
     transparent 2px,
     transparent 7px
   );
 }
 
-/* Soft lavender aurora backdrop matching Video 1 */
+/* Soft lavender aurora backdrop */
 .bg-lavender-aurora {
   background:
-    radial-gradient(ellipse 80% 55% at 50% 8%, rgba(167, 139, 250, 0.32), rgba(221, 214, 254, 0.25) 45%, rgba(255, 255, 255, 0) 80%),
+    radial-gradient(ellipse 82% 58% at 50% 6%, rgba(167, 139, 250, 0.34), rgba(221, 214, 254, 0.25) 45%, rgba(255, 255, 255, 0) 80%),
     linear-gradient(180deg, #f3f0ff 0%, #faf9ff 52%, #ffffff 100%);
 }
 
-/* Soft lavender footer fade matching Video 1 */
+/* Soft lavender footer fade */
 .bg-lavender-footer {
-  background: linear-gradient(180deg, #ffffff 0%, #efeaff 48%, #e2d8ff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #efeaff 48%, #dfd4ff 100%);
 }
 
-/* Airy sky-blue to butter-cream aura matching Image 4 (Profile view) */
+/* Airy sky-blue to butter-cream aura for Profile Balance */
 .bg-profile-aura {
   background:
-    radial-gradient(circle at 22% 12%, rgba(191, 219, 254, 0.65), transparent 52%),
-    radial-gradient(circle at 86% 78%, rgba(253, 230, 138, 0.58), transparent 48%),
+    radial-gradient(circle at 20% 10%, rgba(186, 218, 255, 0.7), transparent 52%),
+    radial-gradient(circle at 86% 78%, rgba(253, 230, 138, 0.62), transparent 50%),
     linear-gradient(180deg, #eef4f8 0%, #f7f7f5 55%, #f6edd2 100%);
 }
 
-/* Whisper-soft bento card elevation */
+/* Crisp single-level bento surface */
 .bento-card {
   background-color: #ffffff;
   border-radius: 26px;
-  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+  border: 1px solid rgba(15, 23, 42, 0.045);
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.032), 0 1px 2px rgba(15, 23, 42, 0.02);
+}
+
+.bento-card-interactive {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(132, 92, 246, 0.35);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065), 0 2px 6px rgba(132, 92, 246, 0.06);
+}
+
+/* Unified form controls matching PaisaIQ soft bento geometry */
+.paisa-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #0b0b0d;
+  background-color: #f4f5f7;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.paisa-input::placeholder {
+  color: #6b7280;
+}
+
+.paisa-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #845cf6;
+  box-shadow: 0 0 0 3px rgba(132, 92, 246, 0.14);
+}
+
+.paisa-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.5rem 1.15rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #0b0b0d;
+  border-radius: 9999px;
+  white-space: nowrap;
+  transition: background-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.paisa-btn-primary:hover:not(:disabled) {
+  background-color: #232329;
+}
+
+.paisa-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.paisa-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.paisa-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #0b0b0d;
+  background-color: #f4f5f7;
+  border-radius: 9999px;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.paisa-btn-soft:hover:not(:disabled) {
+  background-color: #e6e8ec;
+}
+
+.paisa-btn-soft:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Subtle quiet scrollbar */
